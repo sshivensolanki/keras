@@ -118,9 +118,7 @@ class RandomSaturation(BaseImagePreprocessingLayer):
                 s_channel = self.backend.ops.numpy.multiply(
                     images[:, 1, :, :], adjust_factors
                 )
-                s_channel = self.backend.ops.numpy.clip(
-                    s_channel, self.value_range[0], self.value_range[1]
-                )
+                s_channel = self.backend.ops.numpy.clip(s_channel, 0.0, 1.0)
                 images = self.backend.ops.numpy.stack(
                     [images[:, 0, :, :], s_channel, images[:, 2, :, :]], axis=1
                 )
@@ -128,9 +126,7 @@ class RandomSaturation(BaseImagePreprocessingLayer):
                 s_channel = self.backend.ops.numpy.multiply(
                     images[..., 1], adjust_factors
                 )
-                s_channel = self.backend.ops.numpy.clip(
-                    s_channel, self.value_range[0], self.value_range[1]
-                )
+                s_channel = self.backend.ops.numpy.clip(s_channel, 0.0, 1.0)
                 images = self.backend.ops.numpy.stack(
                     [images[..., 0], s_channel, images[..., 2]], axis=-1
                 )

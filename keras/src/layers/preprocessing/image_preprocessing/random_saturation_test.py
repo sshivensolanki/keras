@@ -71,9 +71,20 @@ class RandomSaturationTest(testing.TestCase):
 
         self.assertAllClose(
             keras.ops.numpy.max(s_channel),
-            layer.value_range[1],
+            1.0,
             atol=1e-1,
         )
+
+    def test_random_saturation_full_saturation_default_value_range(self):
+        # An orange pixel. Its saturation is (200 - 50) / 200 = 0.75.
+        inputs = np.array([[[[200.0, 100.0, 50.0]]]])
+        layer = layers.RandomSaturation(
+            factor=(1.0, 1.0), data_format="channels_last"
+        )
+        output = layer(inputs)
+        # Full saturation keeps the brightest channel and pushes the
+        # darkest one to 0.
+        self.assertAllClose(output, [[[[200.0, 200.0 / 3, 0.0]]]], atol=1e-2)
 
     def test_random_saturation_randomness(self):
         image = keras.random.uniform(shape=(3, 3, 3), minval=0, maxval=1)[:5]
